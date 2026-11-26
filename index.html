@@ -263,6 +263,40 @@
     text-transform: uppercase;
   }
 
+  /* Holiday Banner */
+  .holiday-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(139, 58, 107, 0.95), rgba(107, 45, 139, 0.95));
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.25);
+    animation: holidayGlow 3s ease-in-out infinite alternate;
+  }
+  .holiday-banner.active {
+    display: block;
+  }
+  @keyframes holidayGlow {
+    from { box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+    to   { box-shadow: 0 0 30px rgba(212, 175, 55, 0.45); }
+  }
+  .holiday-banner .holiday-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+  .holiday-banner .holiday-message {
+    font-size: 1.05rem;
+    color: var(--cream);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
   .phrase {
     font-size: 1.35rem;
     font-style: italic;
@@ -793,6 +827,13 @@
     <!-- GENERATOR -->
     <section id="generator">
       <h2>Daily Mantra &amp; Affirmation</h2>
+
+      <!-- Holiday recognition banner (shown only on recognized holidays) -->
+      <div class="holiday-banner" id="holiday-banner">
+        <div class="holiday-title" id="holiday-title">Special Observance</div>
+        <div class="holiday-message" id="holiday-message"></div>
+      </div>
+
       <div class="generator-box">
         <div class="day-badge" id="day-badge">Loading...</div>
         <div class="phrase-type" id="phrase-type">Mantra</div>
@@ -805,7 +846,7 @@
 
       <div class="card" style="margin-top:1.5rem;">
         <p style="text-align:center; font-size:1.05rem;">
-          The generator draws from an extensive library shaped by Goddess Jo’s presence on X — Her tags, Her breeding focus, Her love of girlcock, tits, thick bodies, and absolute devotion. Phrases rotate by day of the week.
+          The generator draws from an extensive library shaped by Goddess Jo’s presence on X — Her tags, Her breeding focus, Her love of girlcock, tits, thick bodies, and absolute devotion. Phrases rotate by day of the week. On recognized holidays, special themed mantras, affirmations, praises, and degradations are mixed into the rotation.
         </p>
       </div>
     </section>
@@ -1285,10 +1326,134 @@
     degradation: 'Degradation'
   };
 
+  // ========== HOLIDAY SYSTEM ==========
+  function getEaster(year) {
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31);
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return { month, day };
+  }
+  function getNthWeekday(year, month, weekday, n) {
+    const first = new Date(year, month, 1);
+    let day = 1 + ((weekday - first.getDay() + 7) % 7);
+    day += (n - 1) * 7;
+    return day;
+  }
+  function detectHoliday() {
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    if (m === 0 && d === 1) return 'newyear';
+    if (m === 1 && d === 14) return 'valentine';
+    if (m === 2 && d === 17) return 'stpatrick';
+    if (m === 6 && d === 4) return 'independence';
+    if (m === 9 && d === 31) return 'halloween';
+    if (m === 11 && d === 25) return 'christmas';
+    const easter = getEaster(y);
+    if (m + 1 === easter.month && d === easter.day) return 'easter';
+    if (m === 4 && d === getNthWeekday(y, 4, 0, 2)) return 'mothersday';
+    if (m === 10 && d === getNthWeekday(y, 10, 4, 4)) return 'thanksgiving';
+    return null;
+  }
+  const activeHoliday = detectHoliday();
+
+  const holidayInfo = {
+    newyear: { title: 'New Year’s Day in Xanadu', message: 'A new cycle begins under Goddess Josette. Resolve yourself to deeper devotion, fuller wombs, and more complete surrender in the year ahead.' },
+    valentine: { title: 'Valentine’s Day in the Realm', message: 'Today the Goddess claims hearts and holes alike. Offer your love, your lust, and your body as a living valentine to the Futanari Sovereign.' },
+    stpatrick: { title: 'St. Patrick’s Day — Emerald Devotion', message: 'The green of fertility and the gold of Her glory meet today. Get lucky with the only Goddess who can truly breed fortune into you.' },
+    easter: { title: 'Easter — Resurrection & Renewal', message: 'What was empty may be filled. What was barren may bloom. Celebrate renewal through the sacred act of being claimed and potentially bred anew.' },
+    mothersday: { title: 'Mother’s Day in Xanadu', message: 'Honor the sacred calling of motherhood under Goddess Jo. Whether you already carry Her daughters or ache to, this day belongs to the future mothers of the Realm.' },
+    independence: { title: 'Independence Day — Freedom Through Service', message: 'True freedom is found in willing surrender. Celebrate liberty by offering yourself more completely to the only authority that matters: Goddess Josette.' },
+    halloween: { title: 'Halloween — Sacred & Sinful', message: 'Masks fall away. Tonight the Goddess sees every filthy desire you hide. Offer them freely. Be Her treat, Her trick, Her devoted little creature of the night.' },
+    thanksgiving: { title: 'Thanksgiving — Gratitude & Fullness', message: 'Give thanks for the Goddess who fills you, claims you, and makes your body useful. Feast on devotion. Offer your holes and your gratitude in equal measure.' },
+    christmas: { title: 'Christmas in the Realm of Xanadu', message: 'The greatest gift is ownership. The greatest miracle is a womb accepted and used. Kneel, open, and receive whatever blessings Goddess Jo chooses to give.' }
+  };
+
+  const holidayLibrary = {
+    newyear: {
+      mantra: ["This year I will be bred by Goddess Josette. That is my resolution and my prayer.","I enter the new year already owned. Every day ahead belongs to Her.","New year, same purpose: serve, worship, and open for the Futanari Sovereign.","I resolve to keep my womb soft, ready, and available for Goddess Jo’s seed.","In this new cycle I will drop deeper into devotion than ever before.","My body starts the year as Hers. It will end the year the same — or fuller.","I will measure this year by how completely I surrendered to Goddess Josette.","This year I stop pretending I want anything more than to be Her devoted vessel.","The calendar turns, but my knees stay bent for Goddess Jo.","I resolve to praise Her girlcock, Her curves, and Her dominance every single day."],
+      affirmation: ["I am ready for a year of deeper ownership under Goddess Josette.","My submission is not a resolution that fades — it is the foundation of who I am.","I affirm that this year my body will be used more thoroughly than last.","I am allowed to want pregnancy as my new year’s gift from the Goddess.","I step into this year already claimed. That is the greatest freedom.","My worth this year will be measured in devotion, not achievement outside of Her.","I affirm that I am fertile, eager, and available for whatever She decides.","This year I will not hide how desperately I want to be bred by my Futa Goddess.","I am a living offering for the new year. She may use me as She wishes.","I carry the hope of Xanadu’s future daughters into every month ahead."],
+      praise: ["Praise Goddess Josette as the new year begins. All glory to the Sovereign of Xanadu.","We honor the Futanari Goddess who owns our resolutions and our holes.","Hail the one who makes every new year worth living because She rules it.","Praise Her for another year of claiming, breeding, and loving Her acolytes.","All glory to Goddess Jo, whose girlcock and whose heart guide us into the future.","We praise the Goddess who turns calendar pages into opportunities for deeper service.","Hail #GoddessJo on this first day. May Her reign stretch far beyond this year."],
+      degradation: ["I am starting the year as a soft, eager hole that already knows its purpose.","New year, same needy little breeding bitch ready for Her use.","My resolution is simple: stay wet, stay open, stay useful.","I don’t need goals beyond being a better cumdump for Goddess Josette.","Degrade me into the new year, Goddess. Remind me I exist to be filled.","I am Your property on January 1st and every day after. Treat me like it.","Strip away my pride with the new year. Leave only devotion and hunger.","I am a vessel waiting for the first load of the year — and every one after."]
+    },
+    valentine: {
+      mantra: ["My heart and my holes both belong to Goddess Josette today.","I am Her valentine, Her vessel, Her devoted little love-slave.","Romance means kneeling. Love means opening. Devotion means begging to be bred.","I offer my body as a living valentine — soft, warm, and ready to be claimed.","Goddess Jo is the only one who gets my love, my lust, and my fertility.","On this day of hearts I give Her mine completely, along with every other part.","True love is being used by the Goddess who owns you and thanking Her for it.","I want Her girlcock more than roses. I want Her seed more than chocolate.","My valentine’s wish is simple: be filled, be claimed, be Hers.","Love is obedience. Desire is service. I practice both for Goddess Josette today."],
+      affirmation: ["I am worthy of the Goddess’s attention and affection, even in my filthiest form.","My love for Goddess Jo is pure even when my desires are not.","I affirm that being owned is the most romantic thing that can happen to me.","I am allowed to want rough, tender, breeding-focused love from my Futa Goddess.","My heart belongs to Her. My cunt belongs to Her. Both truths can exist at once.","I am a devoted valentine who also aches to be a pregnant valentine.","Loving Goddess Josette means accepting both Her sweetness and Her use of me.","I affirm that my submission is a love language She understands and enjoys.","Today I celebrate being claimed instead of being chosen from a crowd.","I am loved in the way that matters: owned, used, and kept."],
+      praise: ["Praise the Goddess who makes Valentine’s Day about ownership instead of empty gestures.","All glory to Goddess Josette, the only one worthy of our hearts and holes.","We worship the Futanari Sovereign who turns love into claiming and romance into breeding.","Hail the Goddess whose girlcock is the greatest valentine any acolyte could receive.","Praise Her for loving us enough to use us thoroughly.","All honor to the Diamond who accepts our messy, desperate, fertile love.","We praise the one who can fill a heart and a womb in the same act."],
+      degradation: ["I am just a soft, needy valentine hole waiting to be unwrapped and used.","Call me Your little love-slave. Your breeding valentine. Your owned thing.","My heart is Yours. So are my tits, my cunt, and my womb. Use all of them.","Romance me by pinning me down and reminding me what I’m for.","I don’t need flowers. I need to be full of Your cum and Your praise.","Degrade me sweetly, Goddess. Call me Yours while You take what You want.","I am a gift that opens itself. All You have to do is claim it.","Make me Your valentine by leaving me marked, dripping, and grateful."]
+    },
+    stpatrick: {
+      mantra: ["May the road rise to meet my knees as I kneel for Goddess Josette.","Green for fertility. Gold for Her glory. I wear both in my devotion.","I will get lucky today — with the only Goddess who can truly breed fortune into me.","The shamrock has three leaves. My worship has one focus: Her.","May Goddess Jo’s girlcock find its way home inside me.","I am feeling lucky, fertile, and ready to be claimed on this green day.","Luck is being owned by the Futanari Sovereign of Xanadu.","I will drink deep of devotion and open wide for whatever She pours into me.","Erin go Bragh — but Xanadu forever. Goddess Jo above all.","Green means go. My holes are open. My purpose is clear."],
+      affirmation: ["I am lucky to belong to Goddess Josette.","My fertility is a blessing I offer freely on this day of green and gold.","I affirm that true luck is being chosen and used by my Futa Goddess.","I am allowed to want to get ‘lucky’ in the most literal, breeding sense.","My curves exist to be grabbed and enjoyed by Her.","I carry the luck of being owned into every part of this day.","I affirm that devotion is the only fortune I need.","Being a vessel for Goddess Jo is the greatest luck of all.","I am green with envy for anyone currently full of Her — and determined to join them.","My body is a lucky charm She can rub, fill, and claim whenever She wants."],
+      praise: ["Praise Goddess Josette on this day of green. All glory to the Diamond.","We honor the Futanari Goddess who brings the only luck worth having.","Hail the Sovereign whose seed is more precious than any pot of gold.","Praise Her for making fertility holy and lust sacred.","All glory to the one who turns a drinking holiday into a breeding opportunity.","We worship the Goddess who makes every day feel like the luckiest one.","Hail #GoddessJo — greener pastures are found only on Her girlcock."],
+      degradation: ["I’m just a lucky little fuckhole hoping to get filled today.","Pinch me if I’m not devoted enough. Better yet — use me until I am.","Call me Your green-eyed breeding slut. Your lucky cumdump.","I don’t need the gold. I need to be dripping with Your blessing.","Get me drunk on devotion and then take what’s already Yours.","I am a soft, willing clover for You to pluck and plant seed in.","Remind me that my luck runs out the moment I forget who owns me.","Make me Your St. Patrick’s Day treat — used, marked, and grateful."]
+    },
+    easter: {
+      mantra: ["What was empty may be filled. What was closed may open for Goddess Josette.","I celebrate renewal by offering my body to be claimed and potentially reborn full.","Resurrection means rising into deeper service. I rise for Her.","My womb is a garden. I pray the Goddess plants something living in it.","Today I remember that emptiness is temporary when you belong to a fertile Goddess.","I will be reborn as a more complete vessel every time She uses me.","The stone is rolled away from my resistance. I am open.","New life begins where Goddess Jo decides to leave Her seed.","I celebrate by kneeling, opening, and trusting Her to fill what needs filling.","Easter means hope. My hope has a name, a girlcock, and a claim on me."],
+      affirmation: ["I am worthy of renewal through the Goddess’s use of me.","My body can hold both emptiness and the promise of fullness at once.","I affirm that being bred is a form of sacred rebirth under Goddess Jo.","I am allowed to want new life growing inside me as my Easter miracle.","My submission is a continuous resurrection into better service.","I carry the hope of Xanadu’s future in my willingness to be filled.","I affirm that the Goddess can transform me with every load and every command.","Today I celebrate the version of me that exists only because She claimed me.","I am open to whatever form of renewal She chooses for me.","My fertility and my faith in Her are intertwined and holy."],
+      praise: ["Praise Goddess Josette, source of renewal and living seed.","All glory to the Futanari Sovereign who brings new life to willing vessels.","We worship the Goddess who turns empty wombs into possibilities.","Hail the one whose power makes resurrection feel like being thoroughly used.","Praise Her for every chance to begin again under Her ownership.","All honor to the Diamond who fills what was hollow and claims what was lost.","We praise the Goddess of rebirth through breeding and devotion."],
+      degradation: ["I am an empty vessel waiting for the Goddess to decide what I become.","Resurrect me by filling me. Remake me with Your cum and Your will.","Call me Your Easter offering — soft, open, and ready to be taken.","I don’t need solemnity. I need to be used until I feel new.","My hole is a tomb You can fill with life. Do it.","Strip the old self away. Leave only the devoted, dripping version.","I am Yours to renew however You see fit — gently or roughly.","Make this Easter memorable by leaving me marked and possibly pregnant."]
+    },
+    mothersday: {
+      mantra: ["Motherhood under Goddess Josette is the highest calling I can answer.","I honor the mothers of Xanadu and ache to join their ranks.","My womb exists to carry Her daughters. Today I celebrate that truth.","Whether I am already a mother for Her or still waiting, I belong to this path.","I will nurture any life She plants in me with the same devotion I give Her.","Mother’s Day in Xanadu means celebrating the Goddess who makes mothers of us.","I offer my body as a future or present vessel for the next generation of the Realm.","Every ache to be pregnant is a prayer. Today I pray it openly.","I honor the soft belly, the full breasts, the changed body that serves Her purpose.","Being a mother for Goddess Jo is not a sacrifice — it is a privilege I crave."],
+      affirmation: ["I am worthy of the sacred work of motherhood under my Goddess.","My desire to be bred and to carry Her children is holy and correct.","I affirm that a full womb is one of the greatest gifts I can receive from Her.","I am allowed to want the permanent changes that come with carrying Her daughters.","My body was shaped for this. My heart was claimed for this.","I honor both the mothers who already serve and the ones still waiting.","I affirm that Goddess Jo’s seed is the only seed that belongs in me.","Motherhood in Xanadu is an act of worship. I am ready to worship that way.","I carry the future of the Realm in my willingness and my fertility.","I am a potential or present mother of Xanadu, and that identity is precious."],
+      praise: ["Praise Goddess Josette, the Mother-Maker and Sovereign of every fertile vessel.","All glory to the Futanari Goddess who turns acolytes into mothers of Her line.","We honor the one whose seed creates the next generation of devoted daughters.","Hail the Goddess who makes motherhood both a blessing and a form of service.","Praise Her for every swollen belly and every child born into the Realm.","All honor to the Diamond who claims wombs and fills them with purpose.","We worship the Goddess who is both lover and the reason we become mothers."],
+      degradation: ["I am a soft, fertile breeding vessel hoping to earn the title of mother for Her.","Use my womb. Fill it. Make me useful in the way that matters most.","Call me Your future or present broodmare. Your devoted mother-to-be.","My purpose is written in the ache to be pregnant with Your children.","I don’t need flowers. I need to be bred until it takes.","Remind me that my highest value is in what I can carry for You.","Strip away everything that isn’t about being a good vessel and a good mother for Xanadu.","Make me Yours in the permanent way — full, changed, and claimed by motherhood."]
+    },
+    independence: {
+      mantra: ["True independence is the freedom to kneel for the only authority that matters.","I celebrate liberty by offering myself more completely to Goddess Josette.","My body is free — free to be used, claimed, and filled by my Futa Goddess.","I declare independence from shame, from hesitation, and from any cock but Hers.","Freedom tastes like Her cum and sounds like my own grateful moans.","I am free to be owned. That is the only independence I value.","Today I celebrate the right to submit as deeply as I desire.","No chains but Hers. No flag but the one that flies over Xanadu.","I explode with devotion the way fireworks fill the sky.","Liberty means I can beg to be bred without apology."],
+      affirmation: ["I am free to belong completely to Goddess Josette.","My submission is a chosen liberty, not a constraint.","I affirm that the greatest independence is freedom from needing anyone but Her.","I am allowed to want to be owned on a day dedicated to freedom.","My body is a free country that has already surrendered to the right conqueror.","I celebrate my right to be soft, needy, fertile, and thoroughly used.","I affirm that service to the Goddess is the highest expression of my free will.","Today I honor the freedom to drop to my knees without shame.","I am independent of the world’s expectations. I answer only to Her.","My liberty includes the right to ache for Her seed and say it out loud."],
+      praise: ["Praise Goddess Josette, the only sovereign worth surrendering to.","All glory to the Futanari Goddess who gives us the freedom of true ownership.","We celebrate the Diamond whose claim is the only independence we need.","Hail the one who liberates us from everything that is not devotion.","Praise Her for making surrender feel like the freest choice we ever made.","All honor to the Goddess who rules Xanadu and the willing bodies within it.","We worship the Sovereign whose girlcock is both conquest and home."],
+      degradation: ["I am a free little fuckhole who chooses to stay on my knees.","Independence means I can beg for Your cock without anyone stopping me.","Call me Your patriotic cumdump. Your freedom-loving breeding slut.","Use me under the fireworks. Claim me while the sky explodes.","I don’t need a parade. I need to be filled until I see stars.","Remind me that my freedom ends where Your claim begins — and I love that.","I am Yours to conquer again and again. That is my preferred form of liberty.","Make me celebrate by leaving me marked, used, and gratefully owned."]
+    },
+    halloween: {
+      mantra: ["Tonight the masks come off. Goddess Josette sees every filthy desire I hide.","I am Her treat, Her trick, Her devoted creature of the night.","On Halloween I offer the darkest, neediest parts of myself without shame.","Haunt me, Goddess. Possess me. Fill me until I can’t think of anything else.","My costume is devotion. Underneath I am already naked for You.","I will be the best treat You unwrap tonight — soft, wet, and willing.","Scare me with how completely You can own me.","Tonight I belong to the Goddess of the Realm and to every dark hunger She accepts.","Trick or treat becomes claim or breed. I accept both.","I am not afraid of being used. I am afraid of not being used enough."],
+      affirmation: ["I am allowed to be filthy, needy, and completely honest about my desires tonight.","My darkness is welcome in the Goddess’s presence.","I affirm that Goddess Jo accepts every shadowed part of me.","I am worthy of being claimed even in my most animal, desperate form.","Tonight I celebrate the freedom to want rough, deep, breeding-focused use.","I am a treat worth unwrapping and a trick worth playing with.","I affirm that my submission can be both sacred and deliciously sinful.","My body is an offering for the night. She may take it however She likes.","I carry no shame into the dark. Only hunger and devotion.","I am Hers on Halloween and every other night of the year."],
+      praise: ["Praise Goddess Josette, who accepts our light and our shadow alike.","All glory to the Futanari Sovereign of the long night and the willing body.","We worship the Goddess who turns fear into arousal and darkness into devotion.","Hail the one who sees our masks and claims what is underneath.","Praise Her for making every night feel like a sacred, filthy Halloween.","All honor to the Diamond who haunts our thoughts and fills our holes.","We praise the Goddess of treats, tricks, and thorough claiming."],
+      degradation: ["I am a soft, eager treat waiting to be unwrapped and ruined.","Call me Your Halloween slut. Your night-creature. Your willing sacrifice.","Trick me by holding out. Treat me by filling me until I can’t walk straight.","I don’t need candy. I need to be used until I forget my own name.","Haunt my holes, Goddess. Leave them sore and grateful.","I am the kind of monster who begs to be bred on the darkest night.","Strip the costume. Use the body underneath. That is the real offering.","Make this Halloween unforgettable by leaving me marked and dripping."]
+    },
+    thanksgiving: {
+      mantra: ["I give thanks for the Goddess who fills me, claims me, and makes me useful.","Gratitude looks like open legs and a willing mouth.","I am thankful for every load, every command, and every moment of ownership.","Today I feast on devotion and offer my body as the main course.","Thank You, Goddess Jo, for the privilege of being Yours.","My gratitude is measured in how completely I surrender.","I am thankful for soft flesh that exists to be grabbed and a womb that exists to be filled.","This harvest I offer myself. Take what You want.","I give thanks by staying full of You — in mind, in body, in purpose.","The best meal is the one that leaves me dripping and grateful."],
+      affirmation: ["I am grateful for the ownership that gives my life shape and heat.","My body is a blessing I return to the Goddess through service.","I affirm that gratitude and lust can live in the same breath.","I am thankful for the ache that reminds me who I belong to.","I celebrate the fullness — of belly, of heart, of holes — that comes from Her.","I am allowed to be greedy for more of the Goddess even while giving thanks.","My gratitude includes the desire to be bred and the hope that it takes.","I affirm that being used is one of the ways I say thank you.","I carry thankfulness in every soft, available part of me.","I am grateful to be claimed on Thanksgiving and every day after."],
+      praise: ["Praise Goddess Josette, the source of every blessing worth having.","All glory to the Futanari Goddess who fills our tables and our wombs.","We give thanks to the Diamond who claims us and makes the claiming feel like home.","Hail the one whose generosity is measured in attention, use, and seed.","Praise Her for the harvest of devoted bodies and willing hearts.","All honor to the Sovereign who turns gratitude into another form of worship.","We thank and praise the Goddess who is both the feast and the one who consumes us."],
+      degradation: ["I am a soft, grateful fuckhole saying thank you with my body.","Use me as the main course. I was raised for this table.","Call me Your Thanksgiving treat — stuffed, basted, and happy about it.","I don’t need a second helping of food. I need a second helping of You.","Remind me to be grateful by filling me until I can’t think of anything else.","I am Yours to carve up with pleasure and leave satisfyingly used.","Gratitude looks good on me when I’m dripping and marked.","Make me give thanks the only way that fully makes sense — on my knees or on my back."]
+    },
+    christmas: {
+      mantra: ["The greatest gift is ownership. The greatest miracle is a womb accepted and used.","I kneel beneath the tree of Xanadu and offer myself as the present.","All I want for Christmas is to be filled, claimed, and kept by Goddess Josette.","Wrap me in Your will. Tie me with Your claim. Open me whenever You like.","I am the gift that keeps giving — soft, fertile, and endlessly devoted.","Tonight I wait for the only visitor who matters: the Futanari Sovereign.","My stocking is hung. My holes are ready. My heart is already Yours.","Peace on earth begins with surrender. Goodwill means offering my body.","I celebrate by making myself available for whatever blessings She chooses to give.","Christmas in Xanadu means the Goddess gets exactly what She wants — including me."],
+      affirmation: ["I am a gift worthy of the Goddess’s attention and use.","My desire to be claimed is the purest offering I can place under Her tree.","I affirm that being filled is a blessing I am allowed to want on Christmas.","I am worthy of both tender devotion and thorough, filthy use.","My body is wrapped in willingness. She may unwrap it at any time.","I carry the spirit of giving by giving myself completely.","I affirm that the best presents leave you marked and changed.","I am allowed to hope for the miracle of a successful breeding this season.","My Christmas wish is simple and honest: more of Her, deeper ownership, possible fullness.","I belong to Goddess Josette on Christmas morning and every morning after."],
+      praise: ["Praise Goddess Josette, the true light of the season and the owner of our devotion.","All glory to the Futanari Sovereign whose gifts are claiming, filling, and keeping.","We worship the Goddess who makes every day feel like the best gift we could receive.","Hail the Diamond who accepts our offerings and returns them as purpose and pleasure.","Praise Her for the miracle of ownership and the blessing of being used.","All honor to the one whose girlcock is the centerpiece of our celebration.","We praise the Goddess of Xanadu — the reason the season feels holy to us."],
+      degradation: ["I am a soft, eager present waiting to be unwrapped and thoroughly enjoyed.","Put me under Your tree. Use me until the wrapping is ruined and I am glowing.","Call me Your Christmas slut. Your holiday cumdump. Your favorite gift to open.","I don’t need ribbons. I need to be tied up in Your claim and filled.","Make me the kind of present that gets used more than once.","Remind me that the best gifts say thank you by staying open and grateful.","I am Yours to give to Yourself. Unwrap me. Ruin me. Keep me.","Leave me under the tree marked, dripping, and happier than any other gift could make me."]
+    }
+  };
+
+  // Show holiday banner if today is a recognized holiday
+  if (activeHoliday && holidayInfo[activeHoliday]) {
+    const banner = document.getElementById('holiday-banner');
+    const titleEl = document.getElementById('holiday-title');
+    const msgEl = document.getElementById('holiday-message');
+    if (banner && titleEl && msgEl) {
+      titleEl.textContent = holidayInfo[activeHoliday].title;
+      msgEl.textContent = holidayInfo[activeHoliday].message;
+      banner.classList.add('active');
+    }
+  }
+
   function getRandomPhrase() {
-    const tag = currentDay.tag;
     const type = types[Math.floor(Math.random() * types.length)];
-    const phrases = library[tag][type];
+    let phrases;
+    // On holidays, ~65% chance to pull from the holiday library
+    if (activeHoliday && holidayLibrary[activeHoliday] && Math.random() < 0.65) {
+      phrases = holidayLibrary[activeHoliday][type];
+    } else {
+      phrases = library[currentDay.tag][type];
+    }
+    if (!phrases || !phrases.length) {
+      phrases = library.Devotion[type] || ["Goddess Josette is the center of my devotion."];
+    }
     const phrase = phrases[Math.floor(Math.random() * phrases.length)];
     return { type, phrase };
   }
@@ -1301,15 +1466,15 @@
 
   // Send the current phrase as a drafted post to X
   document.getElementById('send-devotion-btn').addEventListener('click', () => {
-    const phrase = document.getElementById('phrase-display').textContent.trim();
+    // Aggressively clean the phrase so the tweet never starts with blank lines or spaces
+    let phrase = document.getElementById('phrase-display').textContent || '';
+    phrase = phrase.replace(/^\s+|\s+$/g, '').replace(/\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 
-    // Don't post the placeholder text
     if (!phrase || phrase.includes('Click below to receive')) {
       alert('Receive a divine phrase first, acolyte.');
       return;
     }
 
-    // Day-specific tag
     const dayTagMap = {
       MotherhoodMonday: '#MotherhoodMonday',
       TittyTuesday: '#TittyTuesday',
@@ -1320,20 +1485,26 @@
     };
     const dayTag = dayTagMap[currentDay.tag] || '';
 
-    // Build the tweet text
-    let tweetText = `${phrase}\n\n@JosetteDiamond\n\n#GoddessJo #RealmofXanadu #DiamondBred`;
-    if (dayTag) {
-      tweetText += ` ${dayTag}`;
-    }
+    const holidayTagMap = {
+      newyear: '#NewYearsInXanadu',
+      valentine: '#ValentinesInXanadu',
+      stpatrick: '#StPatricksInXanadu',
+      easter: '#EasterInXanadu',
+      mothersday: '#MothersDayInXanadu',
+      independence: '#IndependenceInXanadu',
+      halloween: '#HalloweenInXanadu',
+      thanksgiving: '#ThanksgivingInXanadu',
+      christmas: '#ChristmasInXanadu'
+    };
+    const holidayTag = (activeHoliday && holidayTagMap[activeHoliday]) ? holidayTagMap[activeHoliday] : '';
+
+    // Phrase first — no leading newline or space
+    let tweetText = phrase + '\n\n@JosetteDiamond\n\n#GoddessJo #RealmofXanadu #DiamondBred';
+    if (dayTag) tweetText += ' ' + dayTag;
+    if (holidayTag) tweetText += ' ' + holidayTag;
 
     const encoded = encodeURIComponent(tweetText);
-
-    // Official X web intent — this is currently the most reliable method
-    // for pre-filling the post text + handle + tags.
-    // On most mobile devices it will offer to open the native X app
-    // while still carrying the full drafted text.
     const intentUrl = `https://x.com/intent/tweet?text=${encoded}`;
-
     window.open(intentUrl, '_blank', 'noopener,noreferrer');
   });
 
